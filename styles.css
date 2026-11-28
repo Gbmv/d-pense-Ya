@@ -1,0 +1,127 @@
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: background 0.5s ease, color 0.3s ease;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+:root {
+    --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    --bg-card: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(255, 255, 255, 0.8);
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --text-main: #0f172a;
+}
+
+/* 01 - Janvier : Neige & Glace */
+body.theme-01 {
+    --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+}
+
+/* 02 - Février : Saint-Valentin */
+body.theme-02 {
+    --bg-gradient: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+    --accent: #e11d48;
+    --accent-soft: #ffe4e6;
+}
+
+/* 03 - Mars : Dégel & Émeraude */
+body.theme-03 {
+    --bg-gradient: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    --accent: #059669;
+    --accent-soft: #d1fae5;
+}
+
+/* 04 - Avril : Cerisiers en fleurs */
+body.theme-04 {
+    --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+    --accent: #db2777;
+    --accent-soft: #fce7f3;
+}
+
+/* 05 - Mai : Lilas & Printemps */
+body.theme-05 {
+    --bg-gradient: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+    --accent: #9333ea;
+    --accent-soft: #f3e8ff;
+}
+
+/* 06 - Juin : Soleil d'été */
+body.theme-06 {
+    --bg-gradient: linear-gradient(135deg, #fef9c3 0%, #fde047 60%);
+    --accent: #ca8a04;
+    --accent-soft: #fef9c3;
+}
+
+/* 07 - Juillet : Ciel d'azur & Plage */
+body.theme-07 {
+    --bg-gradient: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+    --accent: #0891b2;
+    --accent-soft: #cffafe;
+}
+
+/* 08 - Août : Coucher de soleil */
+body.theme-08 {
+    --bg-gradient: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+    --accent: #ea580c;
+    --accent-soft: #ffedd5;
+}
+
+/* 09 - Septembre : Rentrée & Ambre */
+body.theme-09 {
+    --bg-gradient: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    --accent: #d97706;
+    --accent-soft: #fef3c7;
+}
+
+/* 10 - Octobre : Automne & Halloween */
+body.theme-10 {
+    --bg-gradient: linear-gradient(135deg, #ffedd5 0%, #fdba74 50%, #e9d5ff 100%);
+    --accent: #c2410c;
+    --accent-soft: #ffedd5;
+}
+
+/* 11 - Novembre : Cocooning & Feuilles mortes */
+body.theme-11 {
+    --bg-gradient: linear-gradient(135deg, #f5f5f4 0%, #e7e5e4 100%);
+    --accent: #78350f;
+    --accent-soft: #fef3c7;
+}
+
+/* 12 - Décembre : Noël & Fêtes */
+body.theme-12 {
+    --bg-gradient: linear-gradient(135deg, #dcfce7 0%, #fee2e2 100%);
+    --accent: #dc2626;
+    --accent-soft: #fee2e2;
+}
+
+.card {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+}
+
+.btn-accent {
+    background-color: var(--accent);
+    color: white;
+    transition: transform 0.1s ease, filter 0.2s ease;
+}
+
+.btn-accent:hover {
+    filter: brightness(1.08);
+}
+
+.btn-accent:active {
+    transform: scale(0.98);
+}
+
+.badge-accent {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}

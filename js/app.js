@@ -1,4 +1,4 @@
-import { THEMES } from './config.js';
+import { MONTHLY_THEMES } from './config.js';
 import {
     loadBudgets,
     saveBudgetsToStorage,
@@ -7,19 +7,20 @@ import {
     syncWithCoupleApp
 } from './storage.js';
 import {
-    formatCurrency,
     showToast,
-    applySeasonalTheme,
+    applyMonthlyTheme,
     populateCategorySelect,
     renderDashboard,
     toggleBudgetModal
 } from './ui.js';
 
+const MONTH_KEYS = Object.keys(MONTHLY_THEMES).sort();
+
 const state = {
     currentMonth: new Date().toISOString().slice(0, 7),
     budgets: loadBudgets(),
     expenses: loadExpenses(),
-    manualThemeIndex: -1
+    manualMonthKey: null
 };
 
 function handleDeleteExpense(id) {
@@ -30,24 +31,25 @@ function handleDeleteExpense(id) {
 }
 
 function setupEventListeners() {
-    // Sélecteur de mois
     const monthInput = document.getElementById('month-selector');
     monthInput.value = state.currentMonth;
     monthInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
         state.currentMonth = e.target.value;
-        state.manualThemeIndex = -1;
-        applySeasonalTheme(state.currentMonth, state.manualThemeIndex);
+        state.manualMonthKey = null;
+        applyMonthlyTheme(state.currentMonth, null);
         renderDashboard(state, handleDeleteExpense);
     });
 
-    // Changement manuel de thème
+    // Bouton 🎨 : permet de prévisualiser les 12 thèmes mois par mois
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        state.manualThemeIndex = (state.manualThemeIndex + 1) % THEMES.length;
-        applySeasonalTheme(state.currentMonth, state.manualThemeIndex);
-        showToast(`Thème appliqué : ${THEMES[state.manualThemeIndex].label}`);
+        const activeKey = state.manualMonthKey || state.currentMonth.split('-')[1];
+        const nextIdx = (MONTH_KEYS.indexOf(activeKey) + 1) % MONTH_KEYS.length;
+        state.manualMonthKey = MONTH_KEYS[nextIdx];
+        applyMonthlyTheme(state.currentMonth, state.manualMonthKey);
+        showToast(`Aperçu : ${MONTHLY_THEMES[state.manualMonthKey].label}`);
     });
 
-    // Formulaire de dépense
     document.getElementById('expense-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const desc = document.getElementById('desc').value.trim();
@@ -74,6 +76,7 @@ function setupEventListeners() {
 
         if (isCouple) {
             await syncWithCoupleApp(newExpense);
+            showToast(`💑 « ${desc} » envoyé vers Dépense Couple !`);
         } else {
             showToast(`✅ Dépense « ${desc} » ajoutée !`);
         }
@@ -82,7 +85,6 @@ function setupEventListeners() {
         renderDashboard(state, handleDeleteExpense);
     });
 
-    // Modale des budgets
     document.getElementById('open-budget-modal-btn').addEventListener('click', () => {
         toggleBudgetModal(state.budgets);
     });
@@ -105,7 +107,7 @@ function setupEventListeners() {
 
 function init() {
     populateCategorySelect(state.budgets);
-    applySeasonalTheme(state.currentMonth, state.manualThemeIndex);
+    applyMonthlyTheme(state.currentMonth);
     setupEventListeners();
     renderDashboard(state, handleDeleteExpense);
 }
