@@ -1,5 +1,15 @@
 import { MONTHLY_THEMES } from './config.js';
 
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
 export function formatCurrency(val) {
     return Number(val).toFixed(2).replace('.', ',');
 }
@@ -25,7 +35,7 @@ export function populateCategorySelect(budgets) {
     const catSelect = document.getElementById('category');
     if (!catSelect) return;
     catSelect.innerHTML = budgets
-        .map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`)
+        .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`)
         .join('');
 }
 
@@ -77,7 +87,7 @@ function renderCategories(budgets, monthExpenses) {
         catList.innerHTML += `
             <div>
                 <div class="flex justify-between text-sm mb-1">
-                    <span class="font-semibold">${cat.icon} ${cat.name}</span>
+                    <span class="font-semibold">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
                     <span class="text-xs font-medium">
                         <strong class="${pct > 100 ? 'text-red-500' : ''}">${formatCurrency(spentInCat)} $</strong> 
                         <span class="opacity-60">/ ${Number(cat.budget).toFixed(0)} $</span>
@@ -109,7 +119,7 @@ function renderTransactions(budgets, monthExpenses, onDeleteExpense) {
                         <span class="text-sm font-semibold">${cat.icon} ${exp.desc}</span>
                         ${exp.isCouple ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold">💑 Couple (Total : ${formatCurrency(exp.fullAmount)} $)</span>` : ''}
                     </div>
-                    <span class="text-[11px] opacity-60">${cat.name}</span>
+                    <span class="text-[11px] opacity-60">${escapeHtml(cat.name)}</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="font-bold text-sm">-${formatCurrency(exp.personalAmount)} $</span>
@@ -124,6 +134,16 @@ function renderTransactions(budgets, monthExpenses, onDeleteExpense) {
     });
 }
 
+export function renderBudgetInputs(budgets) {
+    const container = document.getElementById('budget-inputs');
+    container.innerHTML = budgets.map((cat, idx) => `
+        <div class="flex items-center justify-between gap-3">
+            <label class="text-sm font-medium">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</label>
+            <input type="number" step="1" min="0" data-idx="${idx}" value="${Number(cat.budget) || 0}" class="budget-edit-input w-28 px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-right font-semibold">
+        </div>
+    `).join('');
+}
+
 export function toggleBudgetModal(budgets) {
     const modal = document.getElementById('budget-modal');
     if (!modal) return;
@@ -131,12 +151,6 @@ export function toggleBudgetModal(budgets) {
     modal.classList.toggle('flex');
 
     if (!modal.classList.contains('hidden')) {
-        const container = document.getElementById('budget-inputs');
-        container.innerHTML = budgets.map((cat, idx) => `
-            <div class="flex items-center justify-between gap-3">
-                <label class="text-sm font-medium">${cat.icon} ${cat.name}</label>
-                <input type="number" step="1" min="0" data-idx="${idx}" value="${cat.budget}" class="budget-edit-input w-28 px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-right font-semibold">
-            </div>
-        `).join('');
+        renderBudgetInputs(budgets);
     }
 }

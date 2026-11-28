@@ -11,7 +11,8 @@ import {
     applyMonthlyTheme,
     populateCategorySelect,
     renderDashboard,
-    toggleBudgetModal
+    toggleBudgetModal,
+    renderBudgetInputs
 } from './ui.js';
 
 const MONTH_KEYS = Object.keys(MONTHLY_THEMES).sort();
@@ -20,8 +21,17 @@ const state = {
     currentMonth: new Date().toISOString().slice(0, 7),
     budgets: loadBudgets(),
     expenses: loadExpenses(),
-    manualMonthKey: null
+    manualMonthKey: null,
+    budgetDraft: null
 };
+
+function updateBudgetDraftFromInputs() {
+    document.querySelectorAll('.budget-edit-input').forEach(input => {
+        const idx = Number(input.dataset.idx);
+        if (!state.budgetDraft || !state.budgetDraft[idx]) return;
+        state.budgetDraft[idx].budget = parseFloat(input.value) || 0;
+    });
+}
 
 function handleDeleteExpense(id) {
     state.expenses = state.expenses.filter(e => e.id !== id);
@@ -86,20 +96,50 @@ function setupEventListeners() {
     });
 
     document.getElementById('open-budget-modal-btn').addEventListener('click', () => {
-        toggleBudgetModal(state.budgets);
+        state.budgetDraft = structuredClone(state.budgets);
+        toggleBudgetModal(state.budgetDraft);
     });
 
     document.getElementById('close-budget-modal-btn').addEventListener('click', () => {
         toggleBudgetModal(state.budgets);
+        state.budgetDraft = null;
+    });
+
+    document.getElementById('add-budget-category-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('new-budget-category-name');
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            showToast('Entre un nom pour la catégorie.');
+            return;
+        }
+
+        if (state.budgetDraft.some(category => category.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+            showToast('Cette catégorie existe déjà.');
+            return;
+        }
+
+        updateBudgetDraftFromInputs();
+        state.budgetDraft.push({
+            id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name,
+            icon: '🏷️',
+            budget: 0
+        });
+        renderBudgetInputs(state.budgetDraft);
+        nameInput.value = '';
+        nameInput.focus();
+        showToast('Catégorie ajoutée. Enregistre les budgets pour la sauvegarder.');
     });
 
     document.getElementById('save-budgets-btn').addEventListener('click', () => {
-        document.querySelectorAll('.budget-edit-input').forEach(input => {
-            const idx = input.getAttribute('data-idx');
-            state.budgets[idx].budget = parseFloat(input.value) || 0;
-        });
+        updateBudgetDraftFromInputs();
+        state.budgets = state.budgetDraft;
         saveBudgetsToStorage(state.budgets);
         toggleBudgetModal(state.budgets);
+        state.budgetDraft = null;
+        populateCategorySelect(state.budgets);
         renderDashboard(state, handleDeleteExpense);
         showToast('✨ Budgets enregistrés avec succès !');
     });

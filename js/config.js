@@ -1,42 +1,34 @@
-import { USE_FIREBASE, DEFAULT_CATEGORIES, COUPLE_CATEGORY_MAP } from './config.js';
+export const USE_FIREBASE = false;
 
-const BUDGETS_KEY = 'alissa_budgets';
-const EXPENSES_KEY = 'alissa_expenses';
-const COUPLE_QUEUE_KEY = 'shared_couple_expenses';
+export const DEFAULT_CATEGORIES = [
+    { id: 'housing', name: 'Logement', icon: '🏠', budget: 0 },
+    { id: 'food', name: 'Alimentation', icon: '🛒', budget: 0 },
+    { id: 'transport', name: 'Transport', icon: '🚗', budget: 0 },
+    { id: 'health', name: 'Santé', icon: '💊', budget: 0 },
+    { id: 'leisure', name: 'Loisirs', icon: '🎉', budget: 0 },
+    { id: 'other', name: 'Autre', icon: '💸', budget: 0 }
+];
 
-export function loadBudgets() {
-    return JSON.parse(localStorage.getItem(BUDGETS_KEY)) || structuredClone(DEFAULT_CATEGORIES);
-}
+export const COUPLE_CATEGORY_MAP = {
+    housing: 'maison',
+    food: 'epicerie',
+    transport: 'transport',
+    health: 'sante',
+    leisure: 'loisirs',
+    other: 'maison'
+};
 
-export function saveBudgetsToStorage(budgets) {
-    localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgets));
-}
-
-export function loadExpenses() {
-    return JSON.parse(localStorage.getItem(EXPENSES_KEY)) || [];
-}
-
-export function saveExpensesToStorage(expenses) {
-    localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
-}
-
-export async function syncWithCoupleApp(expense) {
-    const couplePayload = {
-        description: expense.desc,
-        montant: expense.fullAmount,
-        payePar: 'Alissa',
-        categorie: COUPLE_CATEGORY_MAP[expense.category] || 'maison',
-        mois: expense.month,
-        source: 'mon-budget-app',
-        createdAt: expense.createdAt
-    };
-
-    if (USE_FIREBASE) {
-        // Exemple Firestore :
-        // await addDoc(collection(db, "depenses_couple"), couplePayload);
-    } else {
-        const queue = JSON.parse(localStorage.getItem(COUPLE_QUEUE_KEY)) || [];
-        queue.push(couplePayload);
-        localStorage.setItem(COUPLE_QUEUE_KEY, JSON.stringify(queue));
-    }
-}
+export const MONTHLY_THEMES = {
+    '01': { label: 'Hiver', icon: '❄️', class: 'theme-01' },
+    '02': { label: 'Saint-Valentin', icon: '💗', class: 'theme-02' },
+    '03': { label: 'Printemps', icon: '🌱', class: 'theme-03' },
+    '04': { label: 'Fleurs', icon: '🌸', class: 'theme-04' },
+    '05': { label: 'Lilas', icon: '💜', class: 'theme-05' },
+    '06': { label: "Été", icon: '☀️', class: 'theme-06' },
+    '07': { label: 'Plage', icon: '🏖️', class: 'theme-07' },
+    '08': { label: 'Coucher de soleil', icon: '🌅', class: 'theme-08' },
+    '09': { label: 'Rentrée', icon: '🍂', class: 'theme-09' },
+    '10': { label: 'Automne', icon: '🎃', class: 'theme-10' },
+    '11': { label: 'Cocooning', icon: '🍁', class: 'theme-11' },
+    '12': { label: 'Fêtes', icon: '🎄', class: 'theme-12' }
+};

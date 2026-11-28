@@ -116,6 +116,15 @@
                 <button id="close-budget-modal-btn" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
             </div>
             <div id="budget-inputs" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            <div class="border-t border-slate-100 pt-4 space-y-2">
+                <label for="new-budget-category-name" class="text-sm font-semibold">Ajouter une catégorie</label>
+                <form id="add-budget-category-form" class="flex gap-2">
+                    <input type="text" id="new-budget-category-name" maxlength="40" placeholder="Ex. : Animaux" class="min-w-0 flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-400">
+                    <button type="submit" class="badge-accent px-3 py-2 rounded-xl text-sm font-semibold">
+                        Ajouter
+                    </button>
+                </form>
+            </div>
             <button id="save-budgets-btn" class="w-full btn-accent font-semibold py-2.5 rounded-xl text-sm">
                 Enregistrer les budgets
             </button>
