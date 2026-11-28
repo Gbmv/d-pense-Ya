@@ -1,5 +1,8 @@
 import { MONTHLY_THEMES } from './config.js';
 
+export const STREAK_MILESTONES = [3, 7, 14];
+let toastTimeoutId;
+
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character => ({
         '&': '&amp;',
@@ -14,12 +17,17 @@ export function formatCurrency(val) {
     return Number(val).toFixed(2).replace('.', ',');
 }
 
-export function showToast(message) {
+export function showToast(message, celebrate = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimeoutId) clearTimeout(toastTimeoutId);
     toast.textContent = message;
+    toast.classList.toggle('achievement-toast', celebrate);
     toast.classList.remove('opacity-0');
-    setTimeout(() => toast.classList.add('opacity-0'), 3500);
+    toastTimeoutId = setTimeout(() => {
+        toast.classList.add('opacity-0');
+        toast.classList.remove('achievement-toast');
+    }, 3500);
 }
 
 export function applyMonthlyTheme(monthStr, manualMonthKey = null) {
@@ -63,8 +71,98 @@ export function renderDashboard(state, onDeleteExpense) {
         statusText.className = 'text-xs mt-2 font-semibold text-red-500';
     }
 
+    renderMonthlyChallenge(totalBudget, totalSpent, remaining, state);
     renderCategories(state.budgets, monthExpenses);
     renderTransactions(state.budgets, monthExpenses, onDeleteExpense);
+}
+
+function dateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function dayNumber(key) {
+    const [year, month, day] = key.split('-').map(Number);
+    return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+export function getExpenseStreaks(expenses, now = new Date()) {
+    const activeDays = [...new Set(expenses.map(expense => {
+        if (!expense.createdAt) return null;
+        const createdAt = new Date(expense.createdAt);
+        return Number.isNaN(createdAt.getTime()) ? null : dateKey(createdAt);
+    }).filter(Boolean))].sort();
+
+    let currentRun = 0;
+    let best = 0;
+    let previousDay = null;
+
+    activeDays.forEach(day => {
+        const currentDay = dayNumber(day);
+        currentRun = previousDay !== null && currentDay - previousDay === 1
+            ? currentRun + 1
+            : 1;
+        best = Math.max(best, currentRun);
+        previousDay = currentDay;
+    });
+
+    if (activeDays.length === 0) return { current: 0, best: 0 };
+
+    const today = dateKey(now);
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const latestDay = activeDays[activeDays.length - 1];
+    const current = latestDay === today || latestDay === dateKey(yesterday)
+        ? currentRun
+        : 0;
+
+    return { current, best };
+}
+
+function renderMonthlyChallenge(totalBudget, totalSpent, remaining, state) {
+    const budgetProgress = totalBudget > 0
+        ? Math.min((totalSpent / totalBudget) * 100, 100)
+        : 0;
+    const progressBar = document.getElementById('monthly-goal-progress');
+    const progressTrack = progressBar.parentElement;
+    progressBar.style.width = `${budgetProgress}%`;
+    progressBar.style.backgroundColor = totalSpent > totalBudget ? '#ef4444' : 'var(--accent)';
+    progressTrack.setAttribute('aria-valuenow', String(Math.round(budgetProgress)));
+
+    const goalBadge = document.getElementById('monthly-goal-badge');
+    const goalStatus = document.getElementById('monthly-goal-status');
+    if (totalBudget <= 0) {
+        goalBadge.textContent = 'À définir';
+        goalStatus.textContent = 'Définis tes budgets pour démarrer le défi.';
+    } else if (remaining >= 0) {
+        goalBadge.textContent = 'En bonne voie';
+        goalStatus.textContent = `Il te reste ${formatCurrency(remaining)} $ de marge ce mois-ci.`;
+    } else {
+        goalBadge.textContent = 'À ajuster';
+        goalStatus.textContent = `Le budget est dépassé de ${formatCurrency(Math.abs(remaining))} $. Tu peux ajuster tes limites.`;
+    }
+
+    const streaks = getExpenseStreaks(state.expenses);
+    const streakStatus = document.getElementById('streak-status');
+    const streakRecord = document.getElementById('streak-record');
+    const streakBadge = document.getElementById('streak-badge');
+    if (streaks.current === 0) {
+        streakStatus.textContent = 'Ajoute une dépense pour commencer une nouvelle série.';
+    } else {
+        const dayLabel = streaks.current === 1 ? 'jour' : 'jours';
+        streakStatus.textContent = `🔥 ${streaks.current} ${dayLabel} de suivi consécutif.`;
+    }
+    streakRecord.textContent = `Record : ${state.achievements.bestStreak} ${state.achievements.bestStreak === 1 ? 'jour' : 'jours'}`;
+
+    const earnedMilestone = STREAK_MILESTONES.slice().reverse().find(
+        milestone => state.achievements.bestStreak >= milestone
+    );
+    if (earnedMilestone) {
+        streakBadge.textContent = `🏆 Badge ${earnedMilestone} jours`;
+    } else {
+        streakBadge.textContent = '🎯 Badge à 3 jours';
+    }
 }
 
 function renderCategories(budgets, monthExpenses) {

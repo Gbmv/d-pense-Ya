@@ -125,3 +125,25 @@ body.theme-12 {
     background-color: var(--accent-soft);
     color: var(--accent);
 }
+
+.achievement-toast {
+    animation: achievement-pop 650ms ease-out;
+}
+
+@keyframes achievement-pop {
+    0% {
+        transform: translate(-50%, 8px) scale(0.92);
+    }
+    65% {
+        transform: translate(-50%, 0) scale(1.04);
+    }
+    100% {
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement-toast {
+        animation: none;
+    }
+}

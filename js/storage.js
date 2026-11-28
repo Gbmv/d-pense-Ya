@@ -2,6 +2,7 @@ import { USE_FIREBASE, DEFAULT_CATEGORIES, COUPLE_CATEGORY_MAP } from './config.
 
 const BUDGETS_KEY = 'alissa_budgets';
 const EXPENSES_KEY = 'alissa_expenses';
+const ACHIEVEMENTS_KEY = 'alissa_achievements';
 const COUPLE_QUEUE_KEY = 'shared_couple_expenses';
 
 export function loadBudgets() {
@@ -18,6 +19,20 @@ export function loadExpenses() {
 
 export function saveExpensesToStorage(expenses) {
     localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
+}
+
+export function loadAchievements() {
+    const saved = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY));
+    const bestStreak = Number(saved && saved.bestStreak);
+    return {
+        bestStreak: Number.isFinite(bestStreak) ? Math.max(0, Math.floor(bestStreak)) : 0
+    };
+}
+
+export function saveAchievementsToStorage(achievements) {
+    localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({
+        bestStreak: achievements.bestStreak
+    }));
 }
 
 export async function syncWithCoupleApp(expense) {

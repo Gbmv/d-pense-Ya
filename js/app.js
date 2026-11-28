@@ -4,6 +4,8 @@ import {
     saveBudgetsToStorage,
     loadExpenses,
     saveExpensesToStorage,
+    loadAchievements,
+    saveAchievementsToStorage,
     syncWithCoupleApp
 } from './storage.js';
 import {
@@ -12,7 +14,9 @@ import {
     populateCategorySelect,
     renderDashboard,
     toggleBudgetModal,
-    renderBudgetInputs
+    renderBudgetInputs,
+    getExpenseStreaks,
+    STREAK_MILESTONES
 } from './ui.js';
 
 const MONTH_KEYS = Object.keys(MONTHLY_THEMES).sort();
@@ -21,9 +25,16 @@ const state = {
     currentMonth: new Date().toISOString().slice(0, 7),
     budgets: loadBudgets(),
     expenses: loadExpenses(),
+    achievements: loadAchievements(),
     manualMonthKey: null,
     budgetDraft: null
 };
+
+const historicalBestStreak = getExpenseStreaks(state.expenses).best;
+if (historicalBestStreak > state.achievements.bestStreak) {
+    state.achievements.bestStreak = historicalBestStreak;
+    saveAchievementsToStorage(state.achievements);
+}
 
 function updateBudgetDraftFromInputs() {
     document.querySelectorAll('.budget-edit-input').forEach(input => {
@@ -81,15 +92,31 @@ function setupEventListeners() {
             createdAt: new Date().toISOString()
         };
 
+        const previousBestStreak = state.achievements.bestStreak;
         state.expenses.push(newExpense);
         saveExpensesToStorage(state.expenses);
+        const streaks = getExpenseStreaks(state.expenses);
+        state.achievements.bestStreak = Math.max(previousBestStreak, streaks.best);
+        const unlockedMilestone = STREAK_MILESTONES.find(milestone =>
+            previousBestStreak < milestone && state.achievements.bestStreak >= milestone
+        );
+        if (state.achievements.bestStreak > previousBestStreak) {
+            saveAchievementsToStorage(state.achievements);
+        }
 
         if (isCouple) {
             await syncWithCoupleApp(newExpense);
-            showToast(`💑 « ${desc} » envoyé vers Dépense Couple !`);
-        } else {
-            showToast(`✅ Dépense « ${desc} » ajoutée !`);
         }
+
+        const successMessage = isCouple
+            ? `💑 « ${desc} » envoyé vers Dépense Couple !`
+            : `✅ Dépense « ${desc} » ajoutée !`;
+        showToast(
+            unlockedMilestone
+                ? `${successMessage} 🎉 Badge ${unlockedMilestone} jours débloqué !`
+                : successMessage,
+            Boolean(unlockedMilestone)
+        );
 
         e.target.reset();
         renderDashboard(state, handleDeleteExpense);
