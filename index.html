@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Budget ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- En-tête & Sélecteur de mois / thème -->
+    <header class="max-w-lg mx-auto pt-6 px-4 flex justify-between items-center">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold tracking-tight">Mon Budget</h1>
+                <span id="season-icon" class="text-xl">❄️</span>
+            </div>
+            <p id="season-label" class="text-xs font-medium opacity-70">Saison : Hiver</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input type="month" id="month-selector" aria-label="Choisir le mois" class="card px-3 py-1.5 text-sm font-semibold border border-slate-200 outline-none">
+            <button id="theme-toggle-btn" title="Changer le thème" aria-label="Changer le thème" class="card p-2 border border-slate-200 text-sm">
+                🎨
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Résumé global du budget -->
+        <section class="card p-5">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <span class="text-xs uppercase tracking-wider font-semibold opacity-60">Total dépensé</span>
+                    <div class="text-3xl font-bold mt-0.5">
+                        <span id="total-spent">0,00</span> <span class="text-base font-normal opacity-60">$ CAD</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs opacity-60">Budget global</span>
+                    <div class="text-sm font-semibold">
+                        <span id="total-budget">0,00</span> $
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden mt-3">
+                <div id="global-progress" class="h-full transition-all duration-500 rounded-full" style="width: 0%; background-color: var(--accent);"></div>
+            </div>
+            <p id="budget-status-text" class="text-xs mt-2 font-medium opacity-75">Il te reste 0,00 $ ce mois-ci</p>
+        </section>
+
+        <!-- Catégories & Suivi de budget -->
+        <section class="card p-5">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-base">Budgets par catégorie</h2>
+                <button id="open-budget-modal-btn" class="text-xs font-semibold badge-accent px-3 py-1.5 rounded-full">
+                    ⚙️ Ajuster les budgets
+                </button>
+            </div>
+
+            <div id="categories-list" class="space-y-4"></div>
+        </section>
+
+        <!-- Formulaire d'ajout de dépense -->
+        <section class="card p-5">
+            <h2 class="font-bold text-base mb-4">Ajouter une dépense</h2>
+            <form id="expense-form" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="desc" class="text-xs font-semibold opacity-70 block mb-1">Description</label>
+                        <input type="text" id="desc" required placeholder="Ex. : Épicerie, Café..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-400">
+                    </div>
+                    <div>
+                        <label for="amount" class="text-xs font-semibold opacity-70 block mb-1">Montant ($ CAD)</label>
+                        <input type="number" step="0.01" min="0.01" id="amount" required placeholder="0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="category" class="text-xs font-semibold opacity-70 block mb-1">Catégorie</label>
+                    <select id="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none bg-white"></select>
+                </div>
+
+                <!-- Intégration avec Dépense Couple -->
+                <div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 flex items-start gap-3">
+                    <input type="checkbox" id="is-couple" class="mt-1 w-4 h-4 rounded accent-indigo-600">
+                    <label for="is-couple" class="text-xs leading-relaxed cursor-pointer">
+                        <span class="font-bold block text-slate-800">Partager dans Dépense Couple 💑</span>
+                        <span class="text-slate-500">Envoie automatiquement vers l'application de couple. Seulement <strong>ta part (50 %)</strong> sera déduite de ton budget personnel.</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full btn-accent font-semibold py-2.5 rounded-xl text-sm shadow-sm mt-2">
+                    Ajouter la dépense
+                </button>
+            </form>
+        </section>
+
+        <!-- Historique du mois -->
+        <section class="card p-5">
+            <h2 class="font-bold text-base mb-3">Transactions récentes</h2>
+            <div id="transactions-list" class="space-y-2.5 divide-y divide-slate-100"></div>
+        </section>
+
+    </main>
+
+    <!-- Fenêtre modale pour modifier les budgets par catégorie -->
+    <div id="budget-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="card w-full max-w-md p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg">Définir mes budgets ($)</h3>
+                <button id="close-budget-modal-btn" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+            </div>
+            <div id="budget-inputs" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            <button id="save-budgets-btn" class="w-full btn-accent font-semibold py-2.5 rounded-xl text-sm">
+                Enregistrer les budgets
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification discrète (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-[90vw]"></div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
